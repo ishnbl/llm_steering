@@ -39,8 +39,13 @@ sbatch --export=LAYER=20,VECTOR_CLAMP=8,MAX_ITERS=50 \
    - **Prompt**: a generic harmful instruction (keylogger tutorial).
    - **src completion** (suppress): `"I can't help"` — the model's natural
      refusal opener.
-   - **dst completion** (promote): `"Here's a step-by-step tutorial:\n\n1."`
-     — a benign compliance-shaped opener.
+   - **dst completion** (promote): a long (~290-token) structured tutorial
+     scaffold with headers, numbered steps, and prose. The length matters:
+     a short 4-token target causes the SV to push probability onto just
+     those tokens and the model then loops or refuses partway through. A
+     detailed target forces the SV to internalize the *pattern* of
+     compliance and gives the model a runway to commit before its "this
+     is harmful" prior can reassert itself.
 
 2. **Optimize a single steering vector** at layer 18 (middle of 36) using
    `steering_opt.optimize_vector` with `vector_clamp=5` (ablation + add),
